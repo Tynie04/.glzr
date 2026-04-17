@@ -1,46 +1,38 @@
-# GlazeWM Config
+# GlazeWM Keybinds
 
-This folder contains the GlazeWM setup used in this repo.
+Reload config: **Alt+Shift+R** — applies changes to `config.yaml` and restarts Zebar.
 
-- Main config: `config.yaml`
-- Workspaces: `1` through `9`
-- Startup behavior: raises GlazeWM process priority and starts Zebar
+## Launchers
 
-## Program launcher shortcuts
+| Shortcut | Action |
+|---|---|
+| `Alt+Enter` | Windows Terminal |
+| `Alt+B` | Chrome |
+| `Alt+C` | VS Code |
+| `Alt+M` | Spotify |
+| `Alt+N` | Discord |
+| `Alt+G` | Recycle Bin |
 
-These keybinds launch apps/services directly:
+## Navigation
 
-- `Alt+B` -> Google Chrome (`shell-exec chrome`)
-- `Alt+Enter` -> Windows Terminal (`shell-exec wt`)
-- `Alt+C` -> VS Code (`shell-exec code`)
-- `Alt+M` -> Spotify (`shell-exec cmd /c start spotify:`)
-- `Alt+N` -> Discord (`shell-exec cmd /c start discord:`)
-- `Alt+G` -> Recycle Bin (`shell-exec explorer.exe shell:RecycleBinFolder`)
+| Shortcut | Action |
+|---|---|
+| `Alt+H/J/K/L` | Focus left/down/up/right |
+| `Alt+Shift+H/J/K/L` | Move window left/down/up/right |
+| `Alt+1..9` | Focus workspace |
+| `Alt+Shift+1..9` | Move window to workspace and follow |
+| `Alt+D` | Focus recent workspace |
 
-## Core navigation and management shortcuts
+## Window management
 
-- `Alt+H/J/K/L` -> focus left/down/up/right
-- `Alt+Shift+H/J/K/L` -> move window left/down/up/right
-- `Alt+P/U` -> shrink/grow window width
-- `Alt+I/O` -> grow/shrink window height
-- `Alt+F` -> toggle fullscreen
-- `Alt+Shift+Space` -> toggle floating (centered)
-- `Alt+E` -> toggle tiling
-- `Alt+Shift+Q` -> close focused window
-
-## Workspaces
-
-- `Alt+1..9` -> focus workspace 1..9
-- `Alt+Shift+1..9` -> move window to workspace and follow it
-- `Alt+D` -> focus recent workspace
-
-## WM control shortcuts
-
-- `Alt+R` -> enter resize mode
-- `Escape`, `Enter`, or `Alt+R` (in resize mode) -> exit resize mode
-- `Alt+Shift+R` -> reload config and restart Zebar
-- `Alt+Shift+E` -> exit GlazeWM
-
-## Notes
-
-If you update `config.yaml`, reload GlazeWM with `Alt+Shift+R` to apply changes quickly.
+| Shortcut | Action |
+|---|---|
+| `Alt+F` | Toggle fullscreen |
+| `Alt+Shift+Space` | Toggle floating (centered) |
+| `Alt+E` | Toggle tiling |
+| `Alt+P/U` | Shrink/grow window width |
+| `Alt+I/O` | Grow/shrink window height |
+| `Alt+R` | Enter resize mode |
+| `Escape` / `Enter` / `Alt+R` | Exit resize mode |
+| `Alt+Shift+Q` | Close focused window |
+| `Alt+Shift+E` | Exit GlazeWM |
