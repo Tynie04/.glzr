@@ -1,0 +1,15 @@
+# Logs
+*.log
+
+# Temporary / cloned work directories
+zebar/_tmp_overline_source/
+zebar/.marketplace/
+zebar/my-bar/.git.backup_local/
+
+# Local editor / AI state (optional)
+.claude/
+.vscode/
+
+# OS noise
+Thumbs.db
+.DS_Store
