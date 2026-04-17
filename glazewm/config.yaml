@@ -151,14 +151,15 @@ keybindings:
     bindings: ["alt+shift+space"]
   - commands: ["toggle-tiling"]
     bindings: ["alt+e"]
+  - commands: ["toggle-tiling-direction"]
+    bindings: ["alt+v"]
   - commands: ["close"]
     bindings: ["alt+shift+q"]
 
   # --- System ---
   - commands:
       - "wm-reload-config"
-      - "shell-exec taskkill /IM zebar.exe /F"
-      - "shell-exec cmd /c start /b zebar"
+      - 'shell-exec cmd /c "taskkill /IM zebar.exe /F >nul 2>&1 & start "" zebar"'
     bindings: ["alt+shift+r"]
   - commands: ["wm-exit"]
     bindings: ["alt+shift+e"]

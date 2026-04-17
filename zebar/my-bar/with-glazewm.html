@@ -340,6 +340,77 @@
         width: 42px;
         font-size: 17px;
       }
+      .media-sources {
+        margin-top: 10px;
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-height: 120px;
+        overflow-y: auto;
+      }
+      .media-sources::-webkit-scrollbar {
+        width: 4px;
+      }
+      .media-sources::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .media-sources::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+      }
+      .media-source {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        border-radius: 5px;
+        padding: 6px 7px;
+        text-align: left;
+        transition:
+          background 0.12s,
+          border-color 0.12s,
+          color 0.12s;
+      }
+      .media-source:hover {
+        background: var(--surface3);
+        color: var(--text);
+      }
+      .media-source.active {
+        background: var(--accent);
+        border-color: var(--accent2);
+        color: var(--text);
+      }
+      .media-source-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .media-source-name {
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .media-source-state {
+        font-size: 9px;
+        color: var(--text-dim);
+        flex-shrink: 0;
+      }
+      .media-source.active .media-source-state {
+        color: var(--text-muted);
+      }
+      .media-source-sub {
+        margin-top: 2px;
+        font-size: 9px;
+        color: var(--text-dim);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
       /* ── Stats bar ─────────────────────────────────────────────────── */
       .stats-wrap {
@@ -1357,9 +1428,53 @@
 
       /* ── Media ──────────────────────────────────────────────────────── */
       function MediaWidget({ media, popup, togglePopup }) {
-        const session = pickPreferredSession(media);
+        const sessions = media?.allSessions?.length
+          ? media.allSessions
+          : media?.currentSession
+            ? [media.currentSession]
+            : [];
+        const preferredSession = pickPreferredSession(media);
+        const [selectedSessionId, setSelectedSessionId] = useState(null);
         const [smoothPct, setSmoothPct] = useState(0);
         const ref = useRef({ pos: 0, end: 0, playing: false, ts: 0 });
+        const open = popup === "media";
+
+        useEffect(() => {
+          if (!sessions.length) {
+            setSelectedSessionId(null);
+            return;
+          }
+
+          const hasSelected = sessions.some(
+            (s) => s.sessionId === selectedSessionId,
+          );
+          if (!hasSelected) {
+            setSelectedSessionId(
+              preferredSession?.sessionId ?? sessions[0].sessionId,
+            );
+          }
+        }, [sessions, selectedSessionId, preferredSession?.sessionId]);
+
+        useEffect(() => {
+          if (!open || !preferredSession?.sessionId) return;
+          setSelectedSessionId((prev) => prev ?? preferredSession.sessionId);
+        }, [open, preferredSession?.sessionId]);
+
+        const session =
+          sessions.find((s) => s.sessionId === selectedSessionId) ??
+          preferredSession ??
+          sessions[0] ??
+          null;
+
+        function sourceName(s) {
+          return (
+            s?.appName ||
+            s?.source ||
+            s?.appId ||
+            s?.sourceAppUserModelId ||
+            "Unknown Source"
+          );
+        }
 
         useEffect(() => {
           if (!session) return;
@@ -1385,23 +1500,24 @@
           return () => clearInterval(id);
         }, []);
 
-        if (!session) return null;
-        const open = popup === "media";
+        if (!preferredSession) return null;
 
         return (
           <div className="media-wrap" data-popup-root>
             <button
               className="media-btn"
               onClick={() => togglePopup("media")}
-              title={`${session.title}${session.artist ? ` – ${session.artist}` : ""}`}
+              title={`${preferredSession.title}${preferredSession.artist ? ` – ${preferredSession.artist}` : ""}`}
             >
               <i className="nf nf-fa-music" />
-              <span className="media-title">{session.title}</span>
+              <span className="media-title">{preferredSession.title}</span>
             </button>
             {open && (
               <div className="popup media-popup">
-                <div className="media-track">{session.title}</div>
-                {session.artist && (
+                <div className="media-track">
+                  {session?.title ?? "No title"}
+                </div>
+                {session?.artist && (
                   <div className="media-artist">{session.artist}</div>
                 )}
                 <div className="prog-track">
@@ -1413,7 +1529,9 @@
                 <div className="media-controls">
                   <button
                     className="ctrl-btn"
+                    disabled={!session}
                     onClick={() =>
+                      session &&
                       media.previous({ sessionId: session.sessionId })
                     }
                     title="Previous"
@@ -1422,23 +1540,56 @@
                   </button>
                   <button
                     className="ctrl-btn play"
+                    disabled={!session}
                     onClick={() =>
+                      session &&
                       media.togglePlayPause({ sessionId: session.sessionId })
                     }
-                    title={session.isPlaying ? "Pause" : "Play"}
+                    title={session?.isPlaying ? "Pause" : "Play"}
                   >
                     <i
-                      className={`nf ${session.isPlaying ? "nf-md-pause" : "nf-md-play"}`}
+                      className={`nf ${session?.isPlaying ? "nf-md-pause" : "nf-md-play"}`}
                     />
                   </button>
                   <button
                     className="ctrl-btn"
-                    onClick={() => media.next({ sessionId: session.sessionId })}
+                    disabled={!session}
+                    onClick={() =>
+                      session && media.next({ sessionId: session.sessionId })
+                    }
                     title="Next"
                   >
                     <i className="nf nf-md-skip_next" />
                   </button>
                 </div>
+
+                {sessions.length > 1 && (
+                  <div className="media-sources">
+                    {sessions.map((s) => {
+                      const active = s.sessionId === session?.sessionId;
+                      return (
+                        <button
+                          key={s.sessionId}
+                          className={`media-source${active ? " active" : ""}`}
+                          onClick={() => setSelectedSessionId(s.sessionId)}
+                          title={sourceName(s)}
+                        >
+                          <div className="media-source-top">
+                            <span className="media-source-name">
+                              {s.title || sourceName(s)}
+                            </span>
+                            <span className="media-source-state">
+                              {s.isPlaying ? "Playing" : "Paused"}
+                            </span>
+                          </div>
+                          <div className="media-source-sub">
+                            {sourceName(s)}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
