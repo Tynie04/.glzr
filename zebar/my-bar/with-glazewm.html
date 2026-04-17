@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -9,7 +9,37 @@
       crossorigin="anonymous"
     ></script>
     <style>
-      @import "https://www.nerdfonts.com/assets/css/webfont.css";
+      .nf,.nerd-font,.nerd-fonts{font-family:'Symbols Nerd Font Mono';font-style:normal;font-weight:normal;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+      .nf-fa-music:before{content:"\f001"}
+      .nf-fae-chip:before{content:"\e266"}
+      .nf-md-battery:before{content:"\f0079"}
+      .nf-md-battery_20:before{content:"\f007b"}
+      .nf-md-battery_40:before{content:"\f007d"}
+      .nf-md-battery_70:before{content:"\f0080"}
+      .nf-md-battery_alert:before{content:"\f0083"}
+      .nf-md-battery_charging:before{content:"\f0084"}
+      .nf-md-ethernet_cable:before{content:"\f0201"}
+      .nf-md-harddisk:before{content:"\f02ca"}
+      .nf-md-lan:before{content:"\f0317"}
+      .nf-md-monitor:before{content:"\f0379"}
+      .nf-md-pause:before{content:"\f03e4"}
+      .nf-md-play:before{content:"\f040a"}
+      .nf-md-skip_next:before{content:"\f04ad"}
+      .nf-md-skip_previous:before{content:"\f04ae"}
+      .nf-md-swap_horizontal:before{content:"\f04e1"}
+      .nf-md-swap_vertical:before{content:"\f04e2"}
+      .nf-md-volume_high:before{content:"\f057e"}
+      .nf-md-volume_medium:before{content:"\f0580"}
+      .nf-md-volume_mute:before{content:"\f075f"}
+      .nf-md-volume_off:before{content:"\f0581"}
+      .nf-md-volume_variant_off:before{content:"\f0e08"}
+      .nf-md-wifi_strength_1:before{content:"\f091f"}
+      .nf-md-wifi_strength_2:before{content:"\f0922"}
+      .nf-md-wifi_strength_3:before{content:"\f0925"}
+      .nf-md-wifi_strength_4:before{content:"\f0928"}
+      .nf-md-wifi_strength_off_outline:before{content:"\f092e"}
+      .nf-md-wifi_strength_outline:before{content:"\f092f"}
+      .nf-oct-cpu:before{content:"\f4bc"}
 
       /* ── Theme ─────────────────────────────────────────────────────── */
       :root {
@@ -886,8 +916,9 @@
         useEffect,
         useRef,
         useCallback,
-      } from "https://esm.sh/react@18?dev";
-      import { createRoot } from "https://esm.sh/react-dom@18/client?dev";
+        useMemo,
+      } from "https://esm.sh/react@18";
+      import { createRoot } from "https://esm.sh/react-dom@18/client";
       import * as zebar from "https://esm.sh/zebar@3";
       import { getCurrentWindow } from "https://esm.sh/@tauri-apps/api@2.0.2/window";
       import { LogicalSize } from "https://esm.sh/@tauri-apps/api@2.0.2/dpi";
@@ -910,7 +941,7 @@
 
       /* ── Utilities ──────────────────────────────────────────────────── */
       function fmtBytes(b) {
-        if (!b || b <= 0) return "—";
+        if (!b || b <= 0) return "â€”";
         const gb = b / 1_073_741_824;
         if (gb >= 1) return `${gb.toFixed(1)} GB`;
         const mb = b / 1_048_576;
@@ -919,7 +950,7 @@
       }
 
       function fmtUptime(secs) {
-        if (!secs || secs <= 0) return "—";
+        if (!secs || secs <= 0) return "â€”";
         const d = Math.floor(secs / 86400);
         const h = Math.floor((secs % 86400) / 3600);
         const m = Math.floor((secs % 3600) / 60);
@@ -927,7 +958,7 @@
       }
 
       function fmtBootTime(ts) {
-        if (!ts) return "—";
+        if (!ts) return "â€”";
         const d = new Date(ts * 1000);
         return d.toLocaleString([], {
           month: "short",
@@ -938,7 +969,7 @@
       }
 
       function fmtMsToHumanDuration(ms) {
-        if (!ms || ms <= 0) return "—";
+        if (!ms || ms <= 0) return "â€”";
         const totalSeconds = Math.floor(ms / 1000);
         const days = Math.floor(totalSeconds / 86400);
         const hours = Math.floor((totalSeconds % 86400) / 3600);
@@ -954,13 +985,13 @@
       }
 
       function fmtUptimeSmart(v) {
-        if (!v || v <= 0) return "—";
+        if (!v || v <= 0) return "â€”";
         const ms = v > 10_000_000 ? v : v * 1000;
         return fmtMsToHumanDuration(ms);
       }
 
       function fmtClockTimeSmart(v) {
-        if (!v || v <= 0) return "—";
+        if (!v || v <= 0) return "â€”";
         const ms = v > 10_000_000_000 ? v : v * 1000;
         return new Date(ms).toLocaleTimeString([], {
           hour: "2-digit",
@@ -969,7 +1000,7 @@
       }
 
       function fmtDateTimeSmart(v) {
-        if (!v || v <= 0) return "—";
+        if (!v || v <= 0) return "â€”";
         const ms = v > 10_000_000_000 ? v : v * 1000;
         return new Date(ms).toLocaleString([], {
           month: "short",
@@ -980,7 +1011,7 @@
       }
 
       function fmtHzToGhz(v) {
-        if (!v || v <= 0) return "—";
+        if (!v || v <= 0) return "â€”";
         return v > 100 ? `${(v / 1000).toFixed(2)} GHz` : `${v.toFixed(2)} GHz`;
       }
 
@@ -1185,7 +1216,7 @@
             onClick={copy}
             title="Copy"
           >
-            {ok ? "✓" : "⎘"}
+            {ok ? "âœ“" : "âŽ˜"}
           </button>
         );
       }
@@ -1199,33 +1230,42 @@
           providers.onOutput(() => setOut({ ...providers.outputMap }));
         }, []);
 
-        useEffect(() => {
-          function onDown(e) {
-            if (!e.target.closest("[data-popup-root]")) closePopup();
-          }
-          document.addEventListener("mousedown", onDown, true);
-          return () => document.removeEventListener("mousedown", onDown, true);
-        }, []);
-
-        async function openPopup(name) {
+        const openPopup = useCallback(async (name) => {
           try {
             await tauriWin.setSize(
               new LogicalSize(window.screen.width, POPUP_H),
             );
           } catch (_) {}
           setPopup(name);
-        }
-        async function closePopup() {
+        }, []);
+
+        const closePopup = useCallback(async () => {
           setPopup(null);
           try {
             await tauriWin.setSize(new LogicalSize(window.screen.width, BAR_H));
           } catch (_) {}
-        }
-        function togglePopup(name) {
-          popup === name ? closePopup() : openPopup(name);
-        }
+        }, []);
 
-        const hasMedia = !!pickPreferredSession(out.media);
+        const togglePopup = useCallback(
+          (name) => {
+            popup === name ? closePopup() : openPopup(name);
+          },
+          [popup, openPopup, closePopup],
+        );
+
+        useEffect(() => {
+          function onDown(e) {
+            if (!e.target.closest("[data-popup-root]")) closePopup();
+          }
+          document.addEventListener("mousedown", onDown, true);
+          return () => document.removeEventListener("mousedown", onDown, true);
+        }, [closePopup]);
+
+        const preferredSession = useMemo(
+          () => pickPreferredSession(out.media),
+          [out.media],
+        );
+        const hasMedia = !!preferredSession;
 
         return (
           <div className="bar">
@@ -1279,6 +1319,7 @@
               {hasMedia && (
                 <MediaWidget
                   media={out.media}
+                  preferredSession={preferredSession}
                   popup={popup}
                   togglePopup={togglePopup}
                 />
@@ -1325,15 +1366,38 @@
       }
 
       /* ── Clock ──────────────────────────────────────────────────────── */
-      function ClockWidget({ popup, togglePopup }) {
+      const ClockWidget = React.memo(function ClockWidget({
+        popup,
+        togglePopup,
+      }) {
         const todayReal = new Date();
         const [now, setNow] = useState(todayReal);
         const [calYear, setCalYear] = useState(todayReal.getFullYear());
         const [calMonth, setCalMonth] = useState(todayReal.getMonth());
 
         useEffect(() => {
-          const id = setInterval(() => setNow(new Date()), 1000);
-          return () => clearInterval(id);
+          function scheduleNextTick() {
+            const ms = (60 - new Date().getSeconds()) * 1000;
+            return setTimeout(() => {
+              setNow(new Date());
+              const id = setInterval(() => setNow(new Date()), 60000);
+              return id;
+            }, ms);
+          }
+
+          let intervalId = null;
+          const timeoutId = setTimeout(
+            () => {
+              setNow(new Date());
+              intervalId = setInterval(() => setNow(new Date()), 60000);
+            },
+            (60 - new Date().getSeconds()) * 1000,
+          );
+
+          return () => {
+            clearTimeout(timeoutId);
+            if (intervalId) clearInterval(intervalId);
+          };
         }, []);
 
         const time = now.toLocaleTimeString([], {
@@ -1377,13 +1441,13 @@
               <div className="popup calendar-popup">
                 <div className="cal-nav">
                   <button className="cal-nav-btn" onClick={prevMonth}>
-                    ‹
+                    â€¹
                   </button>
                   <span className="cal-header">
                     {monthName} {calYear}
                   </span>
                   <button className="cal-nav-btn" onClick={nextMonth}>
-                    ›
+                    â€º
                   </button>
                 </div>
                 <div className="cal-grid">
@@ -1422,16 +1486,20 @@
             )}
           </div>
         );
-      }
+      });
 
       /* ── Media ──────────────────────────────────────────────────────── */
-      function MediaWidget({ media, popup, togglePopup }) {
+      const MediaWidget = React.memo(function MediaWidget({
+        media,
+        preferredSession,
+        popup,
+        togglePopup,
+      }) {
         const sessions = media?.allSessions?.length
           ? media.allSessions
           : media?.currentSession
             ? [media.currentSession]
             : [];
-        const preferredSession = pickPreferredSession(media);
         const [selectedSessionId, setSelectedSessionId] = useState(null);
         const [smoothPct, setSmoothPct] = useState(0);
         const ref = useRef({ pos: 0, end: 0, playing: false, ts: 0 });
@@ -1485,6 +1553,7 @@
         }, [session?.position, session?.sessionId, session?.isPlaying]);
 
         useEffect(() => {
+          if (!open || !session?.isPlaying) return;
           const id = setInterval(() => {
             const r = ref.current;
             if (!r.playing || r.end <= 0) return;
@@ -1496,7 +1565,7 @@
             );
           }, 1000);
           return () => clearInterval(id);
-        }, []);
+        }, [open, session?.isPlaying]);
 
         if (!preferredSession) return null;
 
@@ -1505,7 +1574,7 @@
             <button
               className="media-btn"
               onClick={() => togglePopup("media")}
-              title={`${preferredSession.title}${preferredSession.artist ? ` – ${preferredSession.artist}` : ""}`}
+              title={`${preferredSession.title}${preferredSession.artist ? ` â€“ ${preferredSession.artist}` : ""}`}
             >
               <i className="nf nf-fa-music" />
               <span className="media-title">{preferredSession.title}</span>
@@ -1592,9 +1661,13 @@
             )}
           </div>
         );
-      }
+      });
 
-      function VolumeWidget({ audio, popup, togglePopup }) {
+      const VolumeWidget = React.memo(function VolumeWidget({
+        audio,
+        popup,
+        togglePopup,
+      }) {
         const device = audio?.defaultPlaybackDevice ?? null;
         if (!audio || !device) return null;
 
@@ -1655,7 +1728,7 @@
                     title="Volume down"
                     onClick={() => applyVolume(vol - 5)}
                   >
-                    −
+                    âˆ’
                   </button>
 
                   <input
@@ -1692,10 +1765,10 @@
             )}
           </div>
         );
-      }
+      });
 
       /* ── Stats bar ──────────────────────────────────────────────────── */
-      function StatsWidget({
+      const StatsWidget = React.memo(function StatsWidget({
         cpu,
         memory,
         battery,
@@ -1748,7 +1821,7 @@
             )}
           </div>
         );
-      }
+      });
 
       function StatBar({ icon, pct, c, charging = false, staticMode = false }) {
         if (staticMode) {
@@ -1858,12 +1931,12 @@
                     <span className="ss-val">
                       {[host.osName, host.friendlyOsVersion]
                         .filter(Boolean)
-                        .join(" - ") || "—"}
+                        .join(" - ") || "â€”"}
                     </span>
                   </div>
                   <div className="ss-row">
                     <span className="ss-key">Hostname</span>
-                    <span className="ss-val">{host.hostname || "—"}</span>
+                    <span className="ss-val">{host.hostname || "â€”"}</span>
                     {host.hostname && <CopyBtn text={host.hostname} />}
                   </div>
                   {host.arch && (
@@ -2133,13 +2206,13 @@
                   <div>
                     <div className="ss-label">Logical Cores</div>
                     <div className="ss-value">
-                      {cpu.logicalCoreCount ?? "—"}
+                      {cpu.logicalCoreCount ?? "â€”"}
                     </div>
                   </div>
                   <div>
                     <div className="ss-label">Physical Cores</div>
                     <div className="ss-value">
-                      {cpu.physicalCoreCount ?? "—"}
+                      {cpu.physicalCoreCount ?? "â€”"}
                     </div>
                   </div>
                 </div>
@@ -2335,7 +2408,7 @@
       }
 
       /* ── WiFi ───────────────────────────────────────────────────────── */
-      function WifiWidget({ network }) {
+      const WifiWidget = React.memo(function WifiWidget({ network }) {
         if (!network) return null;
         const iface = network.defaultInterface;
         const gw = network.defaultGateway;
@@ -2378,7 +2451,7 @@
             {ssid && <span>{ssid}</span>}
           </button>
         );
-      }
+      });
 
       createRoot(document.getElementById("root")).render(<App />);
     </script>
