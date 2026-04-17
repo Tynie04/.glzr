@@ -898,17 +898,15 @@
 
       const providers = zebar.createProviderGroup({
         glazewm: { type: "glazewm" },
-        cpu: { type: "cpu" },
-        memory: { type: "memory" },
+        cpu: { type: "cpu", refreshInterval: 5000 },
+        memory: { type: "memory", refreshInterval: 10000 },
         audio: { type: "audio" },
-        battery: { type: "battery" },
-        disk: { type: "disk" },
-        network: { type: "network" },
+        battery: { type: "battery", refreshInterval: 30000 },
+        disk: { type: "disk", refreshInterval: 60000 },
+        network: { type: "network", refreshInterval: 10000 },
         media: { type: "media" },
-        host: { type: "host" },
+        host: { type: "host", refreshInterval: 60000 },
       });
-
-      createRoot(document.getElementById("root")).render(<App />);
 
       /* ── Utilities ──────────────────────────────────────────────────── */
       function fmtBytes(b) {
@@ -1496,7 +1494,7 @@
                 ((r.pos + (performance.now() - r.ts) / 1000) / r.end) * 100,
               ),
             );
-          }, 100);
+          }, 1000);
           return () => clearInterval(id);
         }, []);
 
@@ -2381,6 +2379,8 @@
           </button>
         );
       }
+
+      createRoot(document.getElementById("root")).render(<App />);
     </script>
   </body>
 </html>
