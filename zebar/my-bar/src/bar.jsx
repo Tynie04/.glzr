@@ -311,10 +311,43 @@
       /* ── App ────────────────────────────────────────────────────────── */
       function App() {
         const [out, setOut] = useState(providers.outputMap);
+        const [batteryStale, setBatteryStale] = useState(false);
         const [popup, setPopup] = useState(null);
+        const lastBatteryTs = useRef(Date.now());
 
         useEffect(() => {
-          providers.onOutput(() => setOut({ ...providers.outputMap }));
+          providers.onOutput(() =>
+            setOut((prev) => {
+              const next = { ...providers.outputMap };
+              if (!next.battery && prev.battery) {
+                next.battery = prev.battery;
+                setBatteryStale(true);
+              } else if (next.battery) {
+                setBatteryStale(false);
+                lastBatteryTs.current = Date.now();
+              }
+              return next;
+            }),
+          );
+          providers.onError((errorMap) => {
+            if (errorMap.battery) {
+              console.warn(
+                `[zebar/battery] Provider error at ${new Date().toISOString()}:`,
+                errorMap.battery,
+              );
+              providers.raw.battery.restart().catch(() => {});
+            }
+          });
+        }, []);
+
+        useEffect(() => {
+          const id = setInterval(() => {
+            if (Date.now() - lastBatteryTs.current > 90_000) {
+              console.warn("[zebar/battery] Watchdog: no reading in 90s, restarting provider");
+              providers.raw.battery.restart().catch(() => {});
+            }
+          }, 60_000);
+          return () => clearInterval(id);
         }, []);
 
         const openPopup = useCallback(async (name) => {
@@ -417,6 +450,7 @@
                 cpu={out.cpu}
                 memory={out.memory}
                 battery={out.battery}
+                batteryStale={batteryStale}
                 disk={out.disk}
                 host={out.host}
                 network={out.network}
@@ -575,6 +609,39 @@
         );
       });
 
+      /* ── Album art ─────────────────────────────────────────────────── */
+      const artCache = new Map();
+
+      function useAlbumArt(title, artist, albumTitle) {
+        const [url, setUrl] = useState(null);
+
+        const key = [title ?? "", artist ?? "", albumTitle ?? ""].join("||");
+
+        useEffect(() => {
+          if (!title && !artist) { setUrl(null); return; }
+          if (artCache.has(key)) { setUrl(artCache.get(key)); return; }
+
+          let cancelled = false;
+          const term = [artist, title, albumTitle].filter(Boolean).join(" ");
+          fetch(
+            `https://itunes.apple.com/search?media=music&entity=song&limit=1&term=${encodeURIComponent(term)}`
+          )
+            .then((r) => r.json())
+            .then((data) => {
+              if (cancelled) return;
+              const raw = data?.results?.[0]?.artworkUrl100 ?? null;
+              const result = raw ? raw.replace("100x100bb", "300x300bb") : null;
+              artCache.set(key, result);
+              setUrl(result);
+            })
+            .catch(() => { if (!cancelled) { artCache.set(key, null); setUrl(null); } });
+
+          return () => { cancelled = true; };
+        }, [key]);
+
+        return url;
+      }
+
       /* ── Media ──────────────────────────────────────────────────────── */
       const MediaWidget = React.memo(function MediaWidget({
         media,
@@ -654,6 +721,12 @@
           return () => clearInterval(id);
         }, [open, session?.isPlaying]);
 
+        const artUrl = useAlbumArt(
+          session?.title,
+          session?.artist,
+          session?.albumTitle,
+        );
+
         if (!preferredSession) return null;
 
         return (
@@ -668,12 +741,24 @@
             </button>
             {open && (
               <div className="popup media-popup">
-                <div className="media-track">
-                  {session?.title ?? "No title"}
+                <div className="media-popup-header">
+                  {artUrl && (
+                    <img
+                      className="media-art"
+                      src={artUrl}
+                      alt=""
+                      draggable={false}
+                    />
+                  )}
+                  <div className="media-text">
+                    <div className="media-track">
+                      {session?.title ?? "No title"}
+                    </div>
+                    {session?.artist && (
+                      <div className="media-artist">{session.artist}</div>
+                    )}
+                  </div>
                 </div>
-                {session?.artist && (
-                  <div className="media-artist">{session.artist}</div>
-                )}
                 <div className="prog-track">
                   <div
                     className="prog-fill"
@@ -859,6 +944,7 @@
         cpu,
         memory,
         battery,
+        batteryStale,
         disk,
         host,
         network,
@@ -890,6 +976,7 @@
                   pct={battPct}
                   c={batteryColor(battPct)}
                   charging={battCharging}
+                  stale={batteryStale}
                   staticMode
                 />
               )}
@@ -910,13 +997,13 @@
         );
       });
 
-      function StatBar({ icon, pct, c, charging = false, staticMode = false }) {
+      function StatBar({ icon, pct, c, charging = false, staticMode = false, stale = false }) {
         if (staticMode) {
           return (
-            <div className="stat stat-static">
+            <div className="stat stat-static" title={stale ? "Last known value — provider not responding" : undefined}>
               <div className="stat-row">
-                <i className={`nf ${icon}${charging ? " charging" : ""}`} />
-                <span className="stat-pct">{pct}%</span>
+                <i className={`nf ${icon}${charging ? " charging" : ""}${stale ? " stale" : ""}`} />
+                <span className={`stat-pct${stale ? " stale" : ""}`}>{stale ? "~" : ""}{pct}%</span>
               </div>
             </div>
           );
