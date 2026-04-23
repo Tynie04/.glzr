@@ -131,6 +131,8 @@ keybindings:
     bindings: ["alt+b"]
   - commands: ["shell-exec wt"]
     bindings: ["alt+enter"]
+  - commands: ['shell-exec wt -p "Windows PowerShell"']
+    bindings: ["alt+shift+enter"]
   - commands: ["shell-exec code"]
     bindings: ["alt+c"]
   - commands: ["shell-exec cmd /c start spotify:"]
